@@ -24,3 +24,12 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgb(0 0 0/.2);font-weight:600;font-size:14px;cursor:pointer;background:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8a9a7e;outline-offset:2px}
+.btn.primary{background:#3d2b1f;color:#efe6d8;border-color:#3d2b1f}
+.btn.done{background:#e3e9dc;color:#4f6044;border-color:#8a9a7e}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e3e9dc;color:#4f6044;white-space:nowrap;height:fit-content}
+@media (prefers-color-scheme:dark){.btn{border-color:rgb(255 255 255/.25)}.btn.primary{background:#8a9a7e;color:#16110d;border-color:#8a9a7e}.btn.done{background:#2a3324;color:#b9c8ad}.tag{background:#2a3324;color:#b9c8ad}:root{--background:#16110d;--foreground:#efe6d8}}
+:root{--background:#f4eee4;--foreground:#2a1e15}
