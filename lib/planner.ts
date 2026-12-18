@@ -47,7 +47,8 @@ export async function planDates(dates: string[], opts: { autoPick: boolean }): P
     const slot = slotFor(date);
     try {
       const post = await getOrCreatePost(date, slot.key);
-      if (post.status === "light" || post.topic) { if (post.topic) picked.push(`${post.topic.title}: ${post.topic.angle}`); out.push({ date, ok: true, note: "kept" }); continue; }
+      if (post.status === "light" || (slot.light && !post.topic)) { out.push({ date, ok: true, note: "light day" }); continue; }
+      if (post.topic) { if (post.topic) picked.push(`${post.topic.title}: ${post.topic.angle}`); out.push({ date, ok: true, note: "kept" }); continue; }
       if (slot.key === "ai") news ??= await newsFor(ctx);
       const cands = await buildCandidates(slot, ctx, news ?? [], picked);
       if (!cands.length) { out.push({ date, ok: false, note: "all topics repeated used angles" }); continue; }

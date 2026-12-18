@@ -80,6 +80,7 @@ export async function toggleStep(date: string, step: string) {
     const text = `${post.topic.title}: ${post.topic.angle}`;
     await db().from("angles").insert({ text, source: "posted", used_on: date });
   }
+  if (step === "posted" && !steps.posted) await db().from("angles").delete().eq("source", "posted").eq("used_on", date);
   revalidatePath("/today"); revalidatePath("/calendar");
 }
 

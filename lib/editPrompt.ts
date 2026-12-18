@@ -2,7 +2,7 @@ export type Beat = { text: string; seconds: number };
 
 /** Builds the two-part edit prompt (master style + timeline) from a locked script. */
 export function buildEditPrompt(s: { frame1: string; hook: string; point: string; hisLine: string; end: string }, allowedNumbers: string[]): string {
-  const nums = allowedNumbers.length ? allowedNumbers.join(", ") : "none";
+  const nums = allowedNumbers.length ? [...new Set(allowedNumbers)].join(", ") : "none";
   return `Edit my talking-head reel into a calm, honest 9:16 video (1080x1920, 30 fps, target under 20 s). Use only my clip and the b-roll I give you. Never invent numbers, text, comments or stock footage. The only numbers allowed on screen: ${nums}.
 
 LOOK: warm, slightly desaturated, soft contrast, light film grain, light vignette. Palette only: espresso #3D2B1F, cream #EFE6D8, sage #8A9A7E. Keep everything inside the safe zone (250 px top, 450 px bottom, 60 px sides).
