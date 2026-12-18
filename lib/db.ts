@@ -10,7 +10,7 @@ export function db(): SupabaseClient {
 
 export type Candidate = { title: string; angle: string; why: string; sources: string[]; score: number; warn?: string };
 export type Script = { frame1: string; hook: string; point: string; hisLine: string; end: string; caption: string; hashtags: string[]; broll: string[]; locked?: boolean };
-export type Post = { id: string; date: string; slot: string; status: string; candidates: Candidate[]; topic: Candidate | null; script: Script | null; steps: Record<string, boolean> };
+export type Post = { id: string; date: string; slot: string; status: string; candidates: Candidate[]; topic: Candidate | null; script: Script | null; steps: Record<string, boolean>; format: string | null; hook_type: string | null; length_s: number | null };
 
 export const STEPS = ["shoot", "edit", "caption", "posted", "shorts", "numbers"] as const;
 

@@ -1,25 +1,35 @@
 import { io } from "next/cache";
 import { db } from "@/lib/db";
+import { PageHead } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
 import { addFact, delFact, addAngle, delAngle } from "../actions";
+import { importAngles } from "../actions-more";
 
-function List({ title, note, rows, add, del }: { title: string; note: string; rows: { id: string; text: string }[]; add: (f: FormData) => Promise<void>; del: (f: FormData) => Promise<void> }) {
+type Item = { id: string; text: string };
+function List({ title, note, rows, add, del }: { title: string; note: string; rows: Item[]; add: (f: FormData) => Promise<void>; del: (f: FormData) => Promise<void> }) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-xl font-bold">{title}</h2><p className="text-sm opacity-70">{note}</p>
-      <form action={add} className="flex gap-2"><input name="text" required maxLength={500} aria-label={`Add to ${title}`} className="flex-1 rounded-lg border border-black/20 dark:border-white/20 bg-transparent p-3 text-base" /><button className="btn primary">Add</button></form>
-      <ul className="space-y-2">{rows.map((r) => <li key={r.id} className="flex justify-between gap-3 rounded-lg border border-black/15 dark:border-white/15 p-3"><span>{r.text}</span><form action={del}><input type="hidden" name="id" value={r.id} /><button className="btn">Remove</button></form></li>)}</ul>
+    <section className="stack" aria-label={title}>
+      <div><h2 className="h2" style={{ margin: 0 }}>{title}</h2><p className="sub" style={{ marginTop: 4 }}>{note}</p></div>
+      <form action={add} className="row" style={{ alignItems: "stretch" }}><input className="input" name="text" required maxLength={500} aria-label={`Add to ${title}`} style={{ flex: "1 1 260px" }} /><SubmitButton className="btn primary">Add</SubmitButton></form>
+      <div className="stack" style={{ gap: 8 }}>{rows.map((r) => <div key={r.id} className="card row between" style={{ padding: 12 }}><span>{r.text}</span><form action={del}><input type="hidden" name="id" value={r.id} /><button className="btn sm danger">Remove</button></form></div>)}</div>
     </section>
   );
 }
 
 export default async function Library() {
   await io();
-  const [f, a] = await Promise.all([db().from("facts").select("id,text").order("created_at"), db().from("angles").select("id,text").order("created_at", { ascending: false }).limit(200)]);
+  const [f, a] = await Promise.all([db().from("facts").select("id,text").order("created_at"), db().from("angles").select("id,text").order("created_at", { ascending: false }).limit(300)]);
+  if (f.error) throw new Error(f.error.message);
   return (
-    <div className="space-y-8">
-      <h1 className="text-3xl font-extrabold tracking-tight">Library</h1>
-      <List title="Facts" note="Only true things you've confirmed. The AI may use these and nothing else about you. Example: 'Extuter has 205 students.'" rows={f.data ?? []} add={addFact} del={delFact} />
-      <List title="Used angles" note="Every posted topic lands here automatically. New topics too similar to these are blocked. Paste older ones from your Notion Content Log." rows={a.data ?? []} add={addAngle} del={delAngle} />
+    <div className="stack" style={{ gap: 28 }}>
+      <PageHead title="Library" sub="What the app is allowed to say about you, and what you've already said." />
+      <List title="Facts" note="Only things that are true today, e.g. 'Extuter has 205 students.' The AI may use these and nothing else about you. No clients unless it's real." rows={f.data ?? []} add={addFact} del={delFact} />
+      <List title="Used angles" note="Every posted reel lands here automatically. New topics too close to these are blocked." rows={a.data ?? []} add={addAngle} del={delAngle} />
+      <section className="card stack" aria-label="Bulk import">
+        <h2 className="h2" style={{ margin: 0 }}>Import old angles</h2>
+        <p className="sub" style={{ margin: 0 }}>Paste one past hook or topic per line, e.g. from your Notion Content Log, so the repeat guard knows them.</p>
+        <form action={importAngles} className="stack"><textarea className="input" name="bulk" rows={6} required placeholder={"One job per AI\nAI brake\nGoogle AI training switch"} /><div><SubmitButton className="btn sage">Import</SubmitButton></div></form>
+      </section>
     </div>
   );
 }

@@ -1,27 +1,23 @@
 import { io } from "next/cache";
 import { db } from "@/lib/db";
+import { PageHead, Empty } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
 import { addIdea, killIdea } from "../actions";
 
 export default async function Ideas() {
   await io();
-  const { data } = await db().from("ideas").select("id,raw_text,status,created_at").neq("status", "killed").order("created_at", { ascending: false }).limit(100);
+  const { data, error } = await db().from("ideas").select("id,raw_text,created_at").neq("status", "killed").order("created_at", { ascending: false }).limit(100);
+  if (error) throw new Error(error.message);
   return (
-    <div className="space-y-4">
-      <h1 className="text-3xl font-extrabold tracking-tight">Ideas</h1>
-      <p className="opacity-80">Dump anything. Build and founder days draw topics from here and from your facts.</p>
-      <form action={addIdea} className="flex gap-2">
-        <input name="text" required maxLength={1000} aria-label="New idea" placeholder="A half-formed thought..." className="flex-1 rounded-lg border border-black/20 dark:border-white/20 bg-transparent p-3 text-base" />
-        <button className="btn primary">Add</button>
+    <div className="stack">
+      <PageHead title="Ideas" sub="Dump anything half-formed. Build and founder days draw their topics from here and from your facts." />
+      <form action={addIdea} className="row" style={{ alignItems: "stretch" }}>
+        <input className="input" name="text" required maxLength={1000} aria-label="New idea" placeholder="A half-formed thought..." style={{ flex: "1 1 260px" }} />
+        <SubmitButton className="btn primary">Add</SubmitButton>
       </form>
-      <ul className="space-y-2">
-        {(data ?? []).map((i) => (
-          <li key={i.id} className="flex justify-between gap-3 rounded-lg border border-black/15 dark:border-white/15 p-3">
-            <span>{i.raw_text}</span>
-            <form action={killIdea}><input type="hidden" name="id" value={i.id} /><button className="btn" aria-label="Remove idea">Remove</button></form>
-          </li>
-        ))}
-        {!data?.length && <li className="opacity-60">Nothing yet.</li>}
-      </ul>
+      {!data?.length ? <Empty>Nothing yet. Voice-type a few things you&apos;ve been thinking about this week.</Empty> : (
+        <div className="stack">{data.map((i) => <div key={i.id} className="card row between"><span>{i.raw_text}</span><form action={killIdea}><input type="hidden" name="id" value={i.id} /><button className="btn sm danger" aria-label="Remove idea">Remove</button></form></div>)}</div>
+      )}
     </div>
   );
 }
