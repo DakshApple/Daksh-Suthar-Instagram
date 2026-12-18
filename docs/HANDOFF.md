@@ -1,10 +1,10 @@
 # Frame One: go-live handoff
 
-Status: code complete on branch `full-build`. Not deployed. Tested locally against a fake database and fake Claude API; **not yet run against your real Supabase and Claude key.**
+Status: code complete on `main`. Not deployed. Tested locally against a fake database and fake Claude API; **not yet run against your real Supabase and Claude key.**
 
 ## Do these in order
 1. **Supabase SQL.** Project `frame-one`. Open SQL Editor and run `supabase/migrations/0002_insights_creators.sql` (0001 is already applied). Skip nothing; Insights, Creators, Road and Settings need it.
-2. **Merge.** Merge branch `full-build` into `main` on GitHub.
+2. **Branch.** `main` already has everything (merged from `full-build`).
 3. **Vercel.** Import the repo, framework Next.js, no build settings to change.
 4. **Environment variables** (Vercel, Project, Settings, Environment Variables):
 

@@ -8,7 +8,7 @@ PRD: https://claude.ai/artifact/9taaYsia3qYkLVKXDpLviK. Go-live steps: `docs/HAN
 - **Today**: slot of the day, 3 scored topics, script writer, live guardrails, hook suggestions, edit prompt, script-to-posted checklist, reel tags.
 - **Week**: Sunday planner (topics for all days, scripts for all days, shoot sheet).
 - **Calendar**, **Ideas**, **Library** (facts and used angles), **Road to 1,000**, **Insights** (manual or Instagram API), **Creator watch**, **Settings**.
-- Cron routes: `/api/cron/topics` (02:00 UTC) and `/api/cron/insights` (every 6 h), both guarded by `CRON_SECRET`.
+- Cron routes: `/api/cron/topics` (02:00 UTC) and `/api/cron/insights` (daily at 03:00 UTC (Vercel Hobby allows one cron run per day)), both guarded by `CRON_SECRET`.
 
 ## Run locally
 ```
