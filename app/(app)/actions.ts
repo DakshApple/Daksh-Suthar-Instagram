@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { db, getOrCreatePost, STEPS, type Candidate, type Script } from "@/lib/db";
 import { slotFor } from "@/lib/slots";
-import { writeScript } from "@/lib/ai";
+import { writeScript, hookIdeas as hookIdeasAi } from "@/lib/ai";
 import { loadContext, buildCandidates, newsFor, rows } from "@/lib/planner";
 import { checkScript, extractNumbers, isLockable } from "@/lib/guardrails";
 import { buildEditPrompt } from "@/lib/editPrompt";
@@ -106,3 +106,9 @@ export async function addFact(form: FormData) { await db().from("facts").insert(
 export async function delFact(form: FormData) { await db().from("facts").delete().eq("id", text(form.get("id"), 64)); revalidatePath("/library"); }
 export async function addAngle(form: FormData) { await db().from("angles").insert({ text: text(form.get("text")) }); revalidatePath("/library"); }
 export async function delAngle(form: FormData) { await db().from("angles").delete().eq("id", text(form.get("id"), 64)); revalidatePath("/library"); }
+
+export async function hookIdeas(date: string, script: Script): Promise<string[]> {
+  must(date);
+  const post = await getOrCreatePost(date, slotFor(date).key);
+  return hookIdeasAi(script, post.topic);
+}

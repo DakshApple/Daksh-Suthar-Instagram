@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { slotFor, todayIST, addDays } from "@/lib/slots";
 import { PageHead } from "@/components/ui";
 import WeekActions from "./WeekActions";
+import ShootSheet, { type ShootItem } from "./ShootSheet";
 
 export const maxDuration = 300;
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -18,11 +19,14 @@ export default async function Week({ searchParams }: { searchParams: Promise<{ s
   const { data } = await db().from("posts").select("date,status,topic,script,candidates").in("date", days);
   const by = new Map((data ?? []).map((p) => [p.date as string, p]));
 
+  const locked: ShootItem[] = days.flatMap((d, i) => { const p = by.get(d); return p?.script?.locked ? [{ date: d, day: `${DOW[i]} ${d.slice(5)}`, frame1: p.script.frame1, spoken: [p.script.hook, p.script.point, p.script.hisLine, p.script.end].join(" "), broll: p.script.broll ?? [] }] : []; });
+
   return (
     <div className="stack">
       <PageHead title="Plan the week" sub="Do this on Sunday. Topics for every day, then scripts, then one batch shoot." actions={<><Link className="btn sm" href={`/week?start=${addDays(start, -7)}`}>← Earlier</Link><Link className="btn sm" href={`/week?start=${addDays(start, 7)}`}>Later →</Link></>} />
       <p className="badge plain" style={{ width: "fit-content" }}>Week of {start}</p>
       <WeekActions start={start} />
+      {locked.length > 0 && <ShootSheet items={locked} />}
       <div className="stack">
         {days.map((d, i) => {
           const slot = slotFor(d), p = by.get(d);

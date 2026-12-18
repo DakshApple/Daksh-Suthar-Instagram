@@ -1,15 +1,31 @@
 # Frame One
 
-Daksh's Instagram content copilot (v1: Today, Calendar, Ideas, Library). PRD: https://claude.ai/artifact/9taaYsia3qYkLVKXDpLviK
+Daksh's Instagram content copilot. Pick today's topic from real AI news, get a script in his voice that passes hard guardrails, then walk it from script to posted and learn from the numbers.
 
-## Setup
-1. Create a Supabase project and run `supabase/migrations/0001_init.sql` in the SQL editor.
-2. Copy `.env.example` to `.env.local` and fill every value (APP_PASSWORD is the single login, SESSION_SECRET is any long random string).
-3. `npm i --legacy-peer-deps && npm run dev`
-4. In Library, add your true facts (e.g. "Extuter has 205 students") and paste past angles so the repeat guard works.
-5. Deploy: import the repo in Vercel, set the same env vars.
+PRD: https://claude.ai/artifact/9taaYsia3qYkLVKXDpLviK. Go-live steps: `docs/HANDOFF.md`.
 
-## Notes
-- All data access is server-side with the Supabase service-role key. RLS is on with no public policies. Never expose that key to the browser.
-- Guardrails (`lib/guardrails.ts`) block client claims, age angle, hype words, long frame-1 text and unsourced numbers before a script can be locked. Tests: `npm test`.
-- v2 (Instagram insights) and v3 (creator watch) are not built yet.
+## What's in it
+- **Today**: slot of the day, 3 scored topics, script writer, live guardrails, hook suggestions, edit prompt, script-to-posted checklist, reel tags.
+- **Week**: Sunday planner (topics for all days, scripts for all days, shoot sheet).
+- **Calendar**, **Ideas**, **Library** (facts and used angles), **Road to 1,000**, **Insights** (manual or Instagram API), **Creator watch**, **Settings**.
+- Cron routes: `/api/cron/topics` (02:00 UTC) and `/api/cron/insights` (every 6 h), both guarded by `CRON_SECRET`.
+
+## Run locally
+```
+npm i --legacy-peer-deps
+cp .env.example .env.local   # fill it in
+npm run dev
+```
+No keys yet? `npm run dev:fake` starts a fake Supabase, Claude and RSS server on :4010. Point `SUPABASE_URL` and `ANTHROPIC_BASE_URL` at `http://localhost:4010` and add one `feeds` row to `settings` (see `docs/HANDOFF.md`).
+
+## Database
+Run `supabase/migrations/0001_init.sql` then `0002_insights_creators.sql` in the Supabase SQL editor. All access is server-side with the service-role key; RLS is on with no public policies.
+
+## Checks
+`npm test` (guardrails, similarity, insights, creators, slots), `npx tsc --noEmit`, `npm run lint`, `npm run build`.
+
+## Rules baked in
+No client claims, no age angle, frame-1 text of 6 words or fewer, blanks must be filled, numbers must trace to a source or a fact. Hype words and number tracing can be switched off in Settings; the rest cannot.
+
+## Not verified
+Instagram API sync (`lib/instagram.ts`) is written to Meta's documented endpoints but has not run against a real token. Treat its first run as a test.

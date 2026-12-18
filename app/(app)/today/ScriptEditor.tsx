@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
-import { saveScript, generateScript, editPromptFor } from "../actions";
+import { saveScript, generateScript, editPromptFor, hookIdeas } from "../actions";
 import { checkScript, type Rules } from "@/lib/guardrails";
 import type { Script } from "@/lib/db";
 
@@ -18,6 +18,7 @@ export default function ScriptEditor({ date, initial, numbers, rules }: { date: 
   const [tweak, setTweak] = useState("");
   const [prompt, setPrompt] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
+  const [hooks, setHooks] = useState<string[]>([]);
   const [pending, start] = useTransition();
   const locked = !!s.locked;
   const issues = useMemo(() => checkScript(s, numbers, rules), [s, numbers, rules]);
@@ -39,6 +40,12 @@ export default function ScriptEditor({ date, initial, numbers, rules }: { date: 
             <span style={{ fontWeight: 400 }}>{help}</span>
           </label>
         ))}
+        {!locked && (
+          <div className="stack" style={{ gap: 8 }}>
+            <div><button type="button" className="btn sm sage" disabled={pending} onClick={() => run(async () => setHooks(await hookIdeas(date, s)))}>Suggest 6 hooks for frame 1</button></div>
+            {hooks.length > 0 && <div className="row">{hooks.map((h) => <button key={h} type="button" className="btn sm" onClick={() => setS({ ...s, frame1: h })}>{h}</button>)}</div>}
+          </div>
+        )}
         <label className="label">Hashtags, comma separated
           <input className="input" disabled={locked} value={s.hashtags.join(", ")} onChange={(e) => setS({ ...s, hashtags: e.target.value.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 5) })} />
         </label>

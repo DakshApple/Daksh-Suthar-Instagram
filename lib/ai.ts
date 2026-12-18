@@ -41,3 +41,11 @@ Tie to his own practice, e.g. every Genartml AI does one job and a human checks 
   const user = `slot: ${slot.name} (${slot.pillar})\ntopic: ${JSON.stringify(topic)}\nhis_facts: ${JSON.stringify(facts)}\nvoice_samples: ${JSON.stringify(voiceSamples.slice(0, 8))}${tweak ? `\nrevise: ${tweak}` : ""}`;
   return json(SMART, sys, user, ScriptOut, 1500);
 }
+
+const HooksOut = z.object({ hooks: z.array(z.string()).min(3).max(8) });
+/** Alternative frame-1 texts, 6 words or fewer, for testing statement vs question hooks. */
+export async function hookIdeas(script: Script, topic: Candidate | null): Promise<string[]> {
+  const sys = `You write on-screen hook text (frame 1) for Daksh's Instagram reels. Each hook is 6 words or fewer, readable with the sound off, specific, calm, no hype words (insane, game-changer, unlock, 10x), no age references, no claims of clients or client results. Give 3 statements, 2 questions and 1 number-led hook. Return {hooks:[...]}.`;
+  const out = await json(FAST, sys, `current: ${script.frame1}\nscript: ${[script.hook, script.point, script.hisLine].join(" ")}\ntopic: ${topic?.title ?? ""}`, HooksOut, 600);
+  return out.hooks.map((h) => h.trim()).filter((h) => h.split(/\s+/).length <= 6);
+}
